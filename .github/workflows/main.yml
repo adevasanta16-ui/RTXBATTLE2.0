@@ -1,0 +1,34 @@
+name: Unzip Project
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip rtxbattle.zip
+        run: |
+          mkdir -p /tmp/extracted
+          unzip -q rtxbattle.zip -d /tmp/extracted
+          # agar zip ke andar sirf ek folder hai, to uske andar ka content lo
+          count=$(ls -A /tmp/extracted | wc -l)
+          if [ "$count" -eq 1 ] && [ -d "/tmp/extracted/$(ls -A /tmp/extracted)" ]; then
+            src="/tmp/extracted/$(ls -A /tmp/extracted)"
+          else
+            src="/tmp/extracted"
+          fi
+          cp -a "$src"/. .
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Unzip project files" || echo "Nothing to commit"
+          git push
