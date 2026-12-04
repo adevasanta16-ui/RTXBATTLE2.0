@@ -1,0 +1,28 @@
+name: Unzip Project
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip RTXBATTLE2.0.zip
+        run: |
+          ls -la
+          mkdir -p /tmp/extracted
+          unzip -q "RTXBATTLE2.0.zip" -d /tmp/extracted
+          count=$(ls -A /tmp/extracted | wc -l)
+          if [ "$count" -eq 1 ] && [ -d "/tmp/extracted/$(ls -A /tmp/extracted)" ]; then
+            src="/tmp/extracted/$(ls -A /tmp/extracted)"
+          else
+            src="/tmp/extracted"
+          fi
+          cp -a "$src"/. .
+
+      - name: Commit
